@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Development Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0f0d;--surface:#161713;--surface2:#1e1f1b;--surface3:#262722;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);--text:#e8e6df;--text2:#9a9890;--text3:#5c5b57;--accent:#c8f06e;--accent2:#8fbf3f;--accent-dim:rgba(200,240,110,0.1);--red:#ff6b5b;--red-dim:rgba(255,107,91,0.12);--amber:#f5c842;--amber-dim:rgba(245,200,66,0.12);--blue:#7eb8f7;--blue-dim:rgba(126,184,247,0.12);--green:#5de8a0;--green-dim:rgba(93,232,160,0.12);--radius:8px;--radius-lg:14px}
+body.light-theme{--bg:#f7faf0;--surface:#ffffff;--surface2:#f0f5e8;--surface3:#e4edcf;--border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.15);--text:#1a1f12;--text2:#4a5a30;--text3:#8a9a70;--accent:#3d8a2e;--accent2:#2d6e20;--accent-dim:rgba(61,138,46,0.1);--red:#c0392b;--red-dim:rgba(192,57,43,0.1);--amber:#b07d00;--amber-dim:rgba(176,125,0,0.1);--blue:#1a5fa8;--blue-dim:rgba(26,95,168,0.1);--green:#1a7a4a;--green-dim:rgba(26,122,74,0.1)}
+body.light-theme .badge-new{color:#1a5fa8;background:rgba(26,95,168,0.1);border-color:rgba(26,95,168,0.3)}
+body.light-theme .badge-contacted{color:#b07d00;background:rgba(176,125,0,0.1);border-color:rgba(176,125,0,0.3)}
+body.light-theme .badge-interview{color:#3d8a2e;background:rgba(61,138,46,0.1);border-color:rgba(61,138,46,0.3)}
+body.light-theme .badge-offer{color:#1a7a4a;background:rgba(26,122,74,0.1);border-color:rgba(26,122,74,0.3)}
+body.light-theme .badge-declined{color:#c0392b;background:rgba(192,57,43,0.1);border-color:rgba(192,57,43,0.3)}
+body.light-theme .badge-closed{color:#8a9a70;background:rgba(0,0,0,0.04);border-color:rgba(0,0,0,0.15)}
+body.light-theme .edit-section input,body.light-theme .edit-section select,body.light-theme .edit-section textarea{background:#fff;color:#1a1f12}
+body.light-theme .edit-section select option{background:#fff}
+body.light-theme .field select option{background:#fff}
+body.light-theme .field input,body.light-theme .field select,body.light-theme .field textarea{background:#f0f5e8;color:#1a1f12}
+body.light-theme .emp-table th{background:#f0f5e8}
+body.light-theme .ingest-area{background:#f0f5e8;color:#1a1f12}
+body.light-theme .parsed-preview{background:#f0f5e8}
+body.light-theme .logo-dot{box-shadow:0 0 10px var(--accent)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.6}
+.header{border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;background:var(--bg);z-index:50}
+.logo{font-family:'DM Serif Display',serif;font-size:20px;color:var(--text);letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.logo-dot{width:8px;height:8px;background:var(--accent);border-radius:50%;display:inline-block;box-shadow:0 0 10px var(--accent)}
+.header-actions{display:flex;gap:8px}
+.main{display:flex;height:calc(100vh - 64px)}
+.sidebar{width:260px;min-width:260px;border-right:1px solid var(--border);padding:1.5rem 1rem;display:flex;flex-direction:column;gap:2rem;overflow-y:auto}
+.sidebar-section-label{font-family:'DM Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--text3);margin-bottom:.6rem}
+.stat-grid{display:flex;flex-direction:column;gap:6px}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--surface2);border-radius:var(--radius);border:1px solid var(--border);cursor:pointer;transition:all .15s;font-family:inherit;width:100%;text-align:left}
+.stat-row:hover{background:var(--surface3);border-color:var(--border2)}
+.stat-row.active{background:var(--accent-dim);border-color:rgba(200,240,110,0.3)}
+.stat-label{font-size:12px;color:var(--text2)}
+.stat-val{font-family:'DM Mono',monospace;font-size:16px;font-weight:500;color:var(--text)}
+.stat-val.accent{color:var(--accent)}.stat-val.amber{color:var(--amber)}.stat-val.green{color:var(--green)}
+.filter-group{display:flex;flex-direction:column;gap:6px}
+.filter-btn{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;background:transparent;border:1px solid transparent;border-radius:var(--radius);color:var(--text2);font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .15s}
+.filter-btn:hover{background:var(--surface2);color:var(--text)}
+.filter-btn.active{background:var(--accent-dim);border-color:rgba(200,240,110,0.2);color:var(--accent)}
+.filter-count{font-family:'DM Mono',monospace;font-size:11px;background:var(--surface3);padding:1px 6px;border-radius:10px;color:var(--text3)}
+.filter-btn.active .filter-count{background:rgba(200,240,110,0.15);color:var(--accent2)}
+.content{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.content-toolbar{padding:1rem 1.5rem;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search-wrap{flex:1;min-width:200px;position:relative}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px;pointer-events:none}
+.search-wrap input{width:100%;padding:8px 12px 8px 32px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .15s}
+.search-wrap input:focus{border-color:var(--border2)}
+.search-wrap input::placeholder{color:var(--text3)}
+.sort-select{padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text2);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;cursor:pointer}
+.job-list{flex:1;overflow-y:auto;padding:1.25rem 1.5rem;display:flex;flex-direction:column;gap:10px}
+.job-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem;transition:border-color .2s,background .2s;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.job-card:hover{border-color:var(--border2);background:var(--surface2)}
+.job-card.starred{border-left:2px solid var(--accent)}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:.6rem}
+.card-company{font-family:'DM Serif Display',serif;font-size:17px;color:var(--text);letter-spacing:-.01em}
+.card-role{font-size:12px;color:var(--text2);margin-top:2px}
+.card-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.badge{font-family:'DM Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border-radius:20px;border:1px solid;white-space:nowrap}
+.badge-new{color:var(--blue);background:var(--blue-dim);border-color:rgba(126,184,247,0.25)}
+.badge-contacted{color:var(--amber);background:var(--amber-dim);border-color:rgba(245,200,66,0.25)}
+.badge-interview{color:var(--accent);background:var(--accent-dim);border-color:rgba(200,240,110,0.25)}
+.badge-offer{color:var(--green);background:var(--green-dim);border-color:rgba(93,232,160,0.25)}
+.badge-declined{color:var(--red);background:var(--red-dim);border-color:rgba(255,107,91,0.25)}
+.badge-closed{color:var(--text3);background:rgba(255,255,255,0.04);border-color:var(--border)}
+.star-btn{background:none;border:none;cursor:pointer;font-size:15px;color:var(--text3);padding:2px;line-height:1;transition:color .15s}
+.star-btn:hover,.star-btn.on{color:var(--accent)}
+.card-meta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:.5rem}
+.meta-item{font-size:12px;color:var(--text3)}
+.meta-item b{color:var(--text2);font-weight:400}
+.card-notes{font-size:12px;color:var(--text3);font-style:italic;border-left:2px solid var(--border2);padding-left:10px;margin-bottom:.75rem;line-height:1.5}
+.card-actions{display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:.75rem;margin-top:.25rem}
+.action-btn{font-size:11px;font-family:'DM Mono',monospace;padding:4px 10px;background:transparent;border:1px solid var(--border2);border-radius:20px;color:var(--text2);cursor:pointer;transition:all .15s;white-space:nowrap}
+.action-btn:hover{background:var(--surface3);color:var(--text)}
+.action-btn.red:hover{color:var(--red);border-color:rgba(255,107,91,0.4);background:var(--red-dim)}
+.action-btn.accent-btn{color:var(--accent);border-color:rgba(200,240,110,0.3)}
+.action-btn.accent-btn:hover{background:var(--accent-dim)}
+/* inline edit */
+.edit-section{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:1.25rem;margin-top:.75rem;animation:fadeIn .15s ease}
+.edit-section .er{display:grid;gap:10px;margin-bottom:10px}
+.er.c2{grid-template-columns:1fr 1fr}
+.er.c3{grid-template-columns:1fr 1fr 1fr}
+.er.c1{grid-template-columns:1fr}
+.edit-section label{display:block;font-size:10px;font-family:'DM Mono',monospace;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.edit-section input,.edit-section select,.edit-section textarea{width:100%;padding:7px 10px;background:var(--surface3);border:1px solid var(--border2);border-radius:var(--radius);color:var(--text);font-size:12px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .15s}
+.edit-section input:focus,.edit-section select:focus,.edit-section textarea:focus{border-color:rgba(200,240,110,0.4)}
+.edit-section textarea{resize:vertical;min-height:64px}
+.edit-section select option{background:#1e1f1b}
+.edit-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+/* empty */
+.empty-state{text-align:center;padding:5rem 2rem;color:var(--text3)}
+.empty-state .big{font-family:'DM Serif Display',serif;font-size:28px;color:var(--text2);margin-bottom:.5rem}
+.empty-state p{font-size:13px;margin-bottom:1.5rem}
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--radius);font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text2);transition:all .15s;white-space:nowrap}
+.btn:hover{background:var(--surface2);color:var(--text)}
+.btn.primary{background:var(--accent);color:#0e0f0d;border-color:var(--accent);font-weight:500}
+.btn.primary:hover{background:#d4f47a}
+.btn.ghost-accent{border-color:rgba(200,240,110,0.35);color:var(--accent)}
+.btn.ghost-accent:hover{background:var(--accent-dim)}
+/* modals */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--surface);border:1px solid var(--border2);border-radius:18px;width:min(560px,96vw);max-height:92vh;overflow-y:auto;padding:2rem;animation:slideUp .2s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem}
+.modal-title{font-family:'DM Serif Display',serif;font-size:20px;color:var(--text)}
+.modal-close{background:none;border:none;color:var(--text3);cursor:pointer;font-size:20px;line-height:1;padding:4px}
+.modal-close:hover{color:var(--text)}
+.wizard-progress{margin-bottom:1.5rem}
+.wizard-steps{display:flex;gap:6px;margin-bottom:6px}
+.wstep{flex:1;height:3px;border-radius:2px;background:var(--surface3);transition:background .3s}
+.wstep.done{background:var(--accent)}.wstep.active{background:var(--accent);opacity:.5}
+.wizard-label{font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em}
+.field{margin-bottom:1rem}
+.field label{display:block;font-size:12px;color:var(--text2);margin-bottom:5px;font-family:'DM Mono',monospace;letter-spacing:.03em}
+.field input,.field select,.field textarea{width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:rgba(200,240,110,0.4)}
+.field textarea{resize:vertical;min-height:72px}
+.field select option{background:#1e1f1b}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-footer{display:flex;justify-content:space-between;align-items:center;margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--border)}
+/* email ingest */
+.ingest-area{width:100%;padding:12px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);color:var(--text);font-size:12px;font-family:'DM Mono',monospace;resize:vertical;min-height:180px;outline:none;line-height:1.7;transition:border-color .15s}
+.ingest-area:focus{border-color:rgba(200,240,110,0.4)}
+.ingest-area::placeholder{color:var(--text3);font-family:'DM Sans',sans-serif;font-size:13px}
+.parsed-preview{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin-top:1rem}
+.parsed-row{display:flex;justify-content:space-between;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--border);gap:16px}
+.parsed-row:last-child{border-bottom:none}
+.parsed-key{font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;min-width:110px;padding-top:2px;flex-shrink:0}
+.parsed-val{font-size:12px;color:var(--accent);text-align:right;word-break:break-word}
+.parsed-val.missing{color:var(--text3);font-style:italic}
+.tag-found{display:inline-block;font-size:10px;font-family:'DM Mono',monospace;padding:2px 7px;border-radius:10px;background:var(--accent-dim);color:var(--accent2);border:1px solid rgba(200,240,110,0.2);margin-left:6px}
+.overdue{color:var(--red)!important}.upcoming{color:var(--amber)!important}
+/* view switcher */
+.view-switch{display:flex;gap:2px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:2px}
+.view-btn{padding:6px 10px;background:transparent;border:none;color:var(--text3);font-size:12px;font-family:'DM Mono',monospace;cursor:pointer;border-radius:6px;transition:all .15s;letter-spacing:.04em}
+.view-btn:hover{color:var(--text2)}
+.view-btn.active{background:var(--surface3);color:var(--accent)}
+/* compact list view */
+.job-list.view-list{gap:4px;padding:1rem 1.5rem}
+.view-list .job-card{padding:.7rem 1rem;border-radius:var(--radius)}
+.view-list .card-meta,.view-list .card-notes,.view-list .card-actions{display:none}
+.view-list .card-top{margin-bottom:0}
+.view-list .card-company{font-size:14px;font-family:'DM Sans',sans-serif;font-weight:500}
+.view-list .card-role{font-size:11px}
+.view-list .job-card{cursor:pointer}
+.view-list .job-card.expanded .card-meta,.view-list .job-card.expanded .card-actions{display:flex}
+.view-list .job-card.expanded .card-notes{display:block}
+.view-list .job-card.expanded .card-top{margin-bottom:.6rem}
+/* table view */
+.table-wrap{flex:1;overflow:auto;padding:1rem 1.5rem}
+.emp-table{width:100%;border-collapse:collapse;font-size:12px;min-width:900px}
+.emp-table th{font-family:'DM Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);text-align:left;padding:10px 12px;border-bottom:1px solid var(--border2);background:var(--surface);position:sticky;top:0;font-weight:400;cursor:pointer;user-select:none;white-space:nowrap}
+.emp-table th:hover{color:var(--text2)}
+.emp-table th.sort-asc::after{content:' ↑';color:var(--accent)}
+.emp-table th.sort-desc::after{content:' ↓';color:var(--accent)}
+.emp-table th.no-sort{cursor:default}
+.emp-table td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:top}
+.emp-table tr:hover td{background:var(--surface2)}
+.emp-table td.co{color:var(--text);font-weight:500}
+.emp-table .mini-badge{font-family:'DM Mono',monospace;font-size:9px;padding:2px 6px;border-radius:10px;border:1px solid;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;display:inline-block}
+.emp-table .row-acts{display:flex;gap:4px;flex-wrap:nowrap}
+.emp-table .mini-btn{font-size:10px;padding:3px 7px;background:transparent;border:1px solid var(--border2);border-radius:10px;color:var(--text2);cursor:pointer;font-family:'DM Mono',monospace;white-space:nowrap}
+.emp-table .mini-btn:hover{background:var(--surface3);color:var(--text)}
+.emp-table .mini-btn.red:hover{color:var(--red);border-color:rgba(255,107,91,0.4)}
+.qeo-yes{color:var(--green);font-family:'DM Mono',monospace;font-size:11px}
+.qeo-no{color:var(--text3);font-family:'DM Mono',monospace;font-size:11px}
+.action-btn.active{background:var(--accent-dim);color:var(--accent);border-color:rgba(200,240,110,0.4)}
+/* ── EMAIL LOG ── */
+.email-entry:hover body.light-theme /* ── EMAIL LOG light theme ── */
+body.light-theme body.light-theme 
+/* notes log */
+.notes-log{margin-top:.5rem;display:flex;flex-direction:column;gap:4px}
+.note-entry{display:flex;gap:8px;align-items:flex-start;padding:6px 10px;background:var(--surface2);border-radius:var(--radius);border:1px solid var(--border);font-size:12px;position:relative}
+.note-entry:hover .note-del{opacity:1}
+.note-date{font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);white-space:nowrap;padding-top:2px;min-width:70px}
+.note-text{color:var(--text2);flex:1;line-height:1.5}
+.note-del{background:none;border:none;color:var(--text3);cursor:pointer;font-size:12px;padding:0 2px;opacity:0;transition:opacity .15s;flex-shrink:0}
+.note-del:hover{color:var(--red)}
+.note-add-row{display:flex;gap:6px;margin-top:6px}
+.note-add-row textarea{flex:1;padding:7px 10px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius);color:var(--text);font-size:12px;font-family:'DM Sans',sans-serif;outline:none;resize:none;min-height:52px;line-height:1.5}
+.note-add-row textarea:focus{border-color:rgba(200,240,110,0.4)}
+/* bulk select */
+.card-checkbox{width:16px;height:16px;cursor:pointer;accent-color:var(--accent);flex-shrink:0;margin-top:3px}
+.bulk-toolbar{display:none;align-items:center;gap:10px;padding:8px 1.5rem;background:var(--accent-dim);border-bottom:1px solid rgba(200,240,110,0.2);font-size:13px;color:var(--accent)}
+.bulk-toolbar.visible{display:flex}
+.bulk-toolbar .btn{font-size:12px;padding:5px 12px}
+/* overdue badge */
+.overdue-badge{background:var(--red);color:#fff;font-family:'DM Mono',monospace;font-size:10px;padding:2px 7px;border-radius:10px;margin-left:6px;display:none}
+.overdue-badge.visible{display:inline-block}
+/* participant field */
+.ppt-tag{font-size:11px;color:var(--green);font-family:'DM Mono',monospace;background:var(--green-dim);border:1px solid rgba(93,232,160,0.25);border-radius:10px;padding:1px 7px;display:inline-block;margin-top:2px}
+/* print */
+@media print{
+  .header-actions,.content-toolbar,.card-actions,.sidebar,.bulk-toolbar{display:none!important}
+  .main{height:auto;display:block}
+  .content{overflow:visible}
+  .job-list{overflow:visible;padding:0}
+  .job-card{break-inside:avoid;margin-bottom:12px;border:1px solid #ccc!important;background:#fff!important;color:#000!important}
+  .card-company{color:#000!important}
+  .meta-item,.meta-item b{color:#333!important}
+  .badge{border:1px solid #ccc!important;color:#333!important;background:#f5f5f5!important}
+  .card-notes{color:#555!important;border-color:#ccc!important}
+}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:4px}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo"><span class="logo-dot"></span>Job Development<span class="overdue-badge" id="overdue-badge" title="Overdue follow-ups"></span></div>
+  <div class="header-actions">
+    <input type="file" id="csv-input" accept=".csv" style="display:none" onchange="importCSV(this)">
+    <input type="file" id="restore-input" accept=".json" style="display:none" onchange="restoreBackup(this)">
+    <button class="btn" onclick="document.getElementById('csv-input').click()">⊕ Import CSV</button>
+    <button class="btn ghost-accent" onclick="openEmailIngest()">⊕ From email</button>
+    <button class="btn" onclick="exportCSV()">↓ Export CSV</button>
+    <button class="btn" onclick="backupJSON()">⬇ Backup</button>
+    <button class="btn" onclick="document.getElementById('restore-input').click()">⬆ Restore</button>
+    <button class="btn" onclick="window.print()" title="Print / Save as PDF">⎙ Print</button>
+    <button class="btn" id="theme-btn" onclick="toggleTheme()" title="Toggle light/dark theme">☀ Light</button>
+    <button class="btn primary" onclick="openWizard()">+ Add employer</button>
+  </div>
+</header>
+
+<div class="main">
+  <aside class="sidebar">
+    <div>
+      <div class="sidebar-section-label">Pipeline</div>
+      <div class="stat-grid">
+        <button type="button" class="stat-row" id="p-total" onclick="setPipeFilter('total')"><span class="stat-label">Total employers</span><span class="stat-val accent" id="s-total">0</span></button>
+        <button type="button" class="stat-row" id="p-active" onclick="setPipeFilter('qeo')"><span class="stat-label">QEO</span><span class="stat-val" id="s-active">0</span></button>
+        <button type="button" class="stat-row" id="p-interview" onclick="setPipeFilter('Interview')"><span class="stat-label">Ppts interviewed</span><span class="stat-val amber" id="s-interview">0</span></button>
+        <button type="button" class="stat-row" id="p-offer" onclick="setPipeFilter('Offer')"><span class="stat-label">Offers</span><span class="stat-val green" id="s-offer">0</span></button>
+      </div>
+    </div>
+    <div>
+      <div class="sidebar-section-label">Filter by status</div>
+      <div class="filter-group">
+        <button class="filter-btn" data-fv="" onclick="setFilter(this,'')">All <span class="filter-count" id="fc-all">0</span></button>
+        <button class="filter-btn" data-fv="New" onclick="setFilter(this,'New')">New <span class="filter-count" id="fc-New">0</span></button>
+        <button class="filter-btn" data-fv="Contacted" onclick="setFilter(this,'Contacted')">Contacted <span class="filter-count" id="fc-Contacted">0</span></button>
+        <button class="filter-btn" data-fv="Interview" onclick="setFilter(this,'Interview')">Interview <span class="filter-count" id="fc-Interview">0</span></button>
+        <button class="filter-btn" data-fv="Offer" onclick="setFilter(this,'Offer')">Offer <span class="filter-count" id="fc-Offer">0</span></button>
+        <button class="filter-btn" data-fv="Declined" onclick="setFilter(this,'Declined')">Declined <span class="filter-count" id="fc-Declined">0</span></button>
+        <button class="filter-btn" data-fv="Closed" onclick="setFilter(this,'Closed')">Closed <span class="filter-count" id="fc-Closed">0</span></button>
+        <button class="filter-btn" data-fv="__starred__" onclick="setFilter(this,'__starred__')">★ Starred <span class="filter-count" id="fc-starred">0</span></button>
+      </div>
+    </div>
+    <div>
+      <div class="sidebar-section-label">Filter by industry</div>
+      <div class="filter-group" id="industry-filter-group"></div>
+    </div>
+    <div>
+      <div class="sidebar-section-label">Upcoming follow-ups</div>
+      <div id="followup-list" style="font-size:12px;color:var(--text3);display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+  </aside>
+
+  <div class="content">
+    <div class="content-toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input type="text" id="search" placeholder="Search companies, roles, contacts…" oninput="render()">
+      </div>
+      <select class="sort-select" id="sort" onchange="render()">
+        <option value="date">Newest first</option>
+        <option value="company">Company A–Z</option>
+        <option value="status">By status</option>
+        <option value="priority">Starred first</option>
+        <option value="followup">Follow-up date</option>
+      </select>
+      <div class="view-switch" role="group" aria-label="View mode">
+        <button type="button" class="view-btn active" id="vb-cards" onclick="setView('cards')">Cards</button>
+        <button type="button" class="view-btn" id="vb-list" onclick="setView('list')">List</button>
+        <button type="button" class="view-btn" id="vb-table" onclick="setView('table')">Table</button>
+      </div>
+    </div>
+    <div class="bulk-toolbar" id="bulk-toolbar">
+      <span id="bulk-count">0 selected</span>
+      <select id="bulk-status" class="sort-select" style="padding:5px 8px;font-size:12px">
+        <option value="">— Set status —</option>
+        <option>New</option><option>Contacted</option><option>Interview</option>
+        <option>Offer</option><option>Declined</option><option>Closed</option>
+      </select>
+      <button class="btn" style="font-size:12px;padding:5px 12px" onclick="applyBulkStatus()">Apply</button>
+      <button class="btn" style="font-size:12px;padding:5px 12px" onclick="clearSelection()">✕ Clear</button>
+    </div>
+    <div class="job-list" id="job-list"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-overlay"><div class="modal-box" id="modal-box"></div></div>
+<div class="modal-overlay" id="ingest-overlay"><div class="modal-box" id="ingest-box" style="max-width:620px"></div></div>
+
+<script>
+const SK='jd_tracker_v3';
+
+/* ── CONFIGURATION — update this with your MS Form URL ── */
+const MS_FORM_URL='https://forms.office.com/r/Gn9EPSmu4e';
+/* ───────────────────────────────────────────────────────── */
+let jobs=[];
+let activeFilter='';
+let activeIndustry='';
+let openEditId=null;
+let viewMode='cards';
+let expandedIds=new Set();
+let tableSort={col:'company',dir:'asc'};
+let selectedIds=new Set();
+
+function load(){try{jobs=JSON.parse(localStorage.getItem(SK)||'[]')}catch(e){jobs=[]}render()}
+function save(){
+  localStorage.setItem(SK,JSON.stringify(jobs));
+  try{
+    const a=document.createElement('a');
+    a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({version:1,exported:new Date().toISOString(),jobs},null,2));
+    a.download='job_tracker_autosave.json';
+    a.click();
+  }catch(e){}
+}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+function setView(v){
+  viewMode=v;
+  document.querySelectorAll('.view-btn').forEach(b=>b.classList.remove('active'));
+  const btn=document.getElementById('vb-'+v);if(btn)btn.classList.add('active');
+  render();
+}
+
+function setPipeFilter(which){
+  // deselectable: clicking the active one clears it
+  if(which==='total'){activeFilter='';}
+  else if(which==='qeo'){activeFilter=activeFilter==='__qeo__'?'':'__qeo__';}
+  else{activeFilter=activeFilter===which?'':which;}
+  render();
+}
+
+function setFilter(el,val){
+  activeFilter=activeFilter===val?'':val;
+  render();
+}
+function setIndustryFilter(ind){
+  const fv='__ind__'+ind;
+  activeFilter=activeFilter===fv?'':fv;
+  render();
+}
+function applyFilter(l){
+  if(!activeFilter)return l;
+  if(activeFilter==='__starred__')return l.filter(j=>j.priority);
+  if(activeFilter==='__qeo__')return l.filter(j=>j.qeo==='Yes');
+  if(activeFilter.startsWith('__ind__'))return l.filter(j=>j.industry===activeFilter.slice(7));
+  return l.filter(j=>j.status===activeFilter);
+}
+function applySearch(l){
+  const q=(document.getElementById('search').value||'').toLowerCase().trim();
+  if(!q)return l;
+  return l.filter(j=>(j.company+j.role+j.contact+j.contactEmail+j.industry+j.location+j.notes+j.address).toLowerCase().includes(q));
+}
+function applySort(l){
+  const s=document.getElementById('sort').value;
+  const SO={New:0,Contacted:1,Interview:2,Offer:3,Declined:4,Closed:5};
+  return[...l].sort((a,b)=>{
+    if(s==='company')return(a.company||'').localeCompare(b.company||'');
+    if(s==='status')return(SO[a.status]||0)-(SO[b.status]||0);
+    if(s==='priority')return(b.priority||0)-(a.priority||0);
+    if(s==='followup'){
+      if(!a.followUpDate&&!b.followUpDate)return 0;
+      if(!a.followUpDate)return 1;if(!b.followUpDate)return -1;
+      return a.followUpDate.localeCompare(b.followUpDate);
+    }
+    return(b.addedAt||0)-(a.addedAt||0);
+  });
+}
+function fuClass(d){
+  if(!d)return'';
+  const t=new Date();t.setHours(0,0,0,0);
+  const dt=new Date(d+'T00:00:00');
+  if(dt<t)return'overdue';
+  return(dt-t)/864e5<=3?'upcoming':'';
+}
+function badgeClass(s){
+  return'badge badge-'+({New:'new',Contacted:'contacted',Interview:'interview',Offer:'offer',Declined:'declined',Closed:'closed'}[s]||'new');
+}
+
+function render(){
+  const qeoSum=jobs.reduce((n,j)=>n+(j.qeo==='Yes'?1:0),0);
+  document.getElementById('s-total').textContent=jobs.length;
+  document.getElementById('s-active').textContent=qeoSum;
+  document.getElementById('s-interview').textContent=jobs.filter(j=>j.status==='Interview').length;
+  document.getElementById('s-offer').textContent=jobs.filter(j=>j.status==='Offer').length;
+  document.getElementById('fc-all').textContent=jobs.length;
+  ['New','Contacted','Interview','Offer','Declined','Closed'].forEach(s=>{
+    const el=document.getElementById('fc-'+s);if(el)el.textContent=jobs.filter(j=>j.status===s).length;
+  });
+  document.getElementById('fc-starred').textContent=jobs.filter(j=>j.priority).length;
+
+  // build industry filter dynamically from jobs that have an industry set
+  const indGroup=document.getElementById('industry-filter-group');
+  if(indGroup){
+    const indCounts={};
+    jobs.forEach(j=>{if(j.industry)indCounts[j.industry]=(indCounts[j.industry]||0)+1;});
+    const inds=Object.keys(indCounts).sort();
+    if(!inds.length){
+      indGroup.innerHTML='<span style="font-size:11px;color:var(--text3)">No industries set yet</span>';
+    }else{
+      indGroup.innerHTML=inds.map(ind=>{
+        const fv='__ind__'+ind;
+        const active=activeFilter===fv?'active':'';
+        return`<button class="filter-btn ${active}" data-fv="${fv}" onclick="setIndustryFilter('${ind.replace(/'/g,"\\'")}')">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px">${esc(ind)}</span>
+          <span class="filter-count">${indCounts[ind]}</span>
+        </button>`;
+      }).join('');
+    }
+  }
+
+  // sync active states for pipeline + status filter buttons
+  document.querySelectorAll('.stat-row').forEach(b=>b.classList.remove('active'));
+  if(activeFilter===''){document.getElementById('p-total')?.classList.add('active');}
+  else if(activeFilter==='__qeo__'){document.getElementById('p-active')?.classList.add('active');}
+  else if(activeFilter==='Interview'){document.getElementById('p-interview')?.classList.add('active');}
+  else if(activeFilter==='Offer'){document.getElementById('p-offer')?.classList.add('active');}
+  document.querySelectorAll('.filter-btn').forEach(b=>{
+    b.classList.toggle('active',(b.dataset.fv||'')===activeFilter);
+  });
+
+  const fuEl=document.getElementById('followup-list');
+  const fuJ=jobs.filter(j=>j.followUpDate&&!['Declined','Closed'].includes(j.status))
+    .sort((a,b)=>a.followUpDate.localeCompare(b.followUpDate)).slice(0,6);
+  fuEl.innerHTML=fuJ.length?fuJ.map(j=>{
+    const c=fuClass(j.followUpDate);
+    return`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border)">
+      <span style="color:var(--text2);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px">${esc(j.company)}</span>
+      <span style="font-family:'DM Mono',monospace;font-size:10px" class="${c}">${j.followUpDate}${c==='overdue'?' ⚠':''}</span>
+    </div>`;
+  }).join(''):'<span style="font-size:11px">No upcoming follow-ups</span>';
+
+  // overdue badge in header
+  const overdueCount=jobs.filter(j=>j.followUpDate&&fuClass(j.followUpDate)==='overdue'&&!['Declined','Closed'].includes(j.status)).length;
+  const ob=document.getElementById('overdue-badge');
+  if(ob){ob.textContent=overdueCount+' overdue';ob.classList.toggle('visible',overdueCount>0);}
+
+  // bulk toolbar
+  const bt=document.getElementById('bulk-toolbar');
+  if(bt){bt.classList.toggle('visible',selectedIds.size>0);const bc=document.getElementById('bulk-count');if(bc)bc.textContent=selectedIds.size+' selected';}
+
+  let list=applySort(applySearch(applyFilter(jobs)));
+  const el=document.getElementById('job-list');
+  // reset class for view modes
+  el.className='job-list'+(viewMode==='list'?' view-list':'');
+  if(!list.length){
+    el.innerHTML=`<div class="empty-state"><div class="big">${jobs.length?'No results':'No employers yet'}</div>
+      <p>${jobs.length?'Adjust your search or filters.':'Add employers manually or paste an email to get started.'}</p>
+      ${!jobs.length?`<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn ghost-accent" onclick="openEmailIngest()">⊕ From email</button>
+        <button class="btn primary" onclick="openWizard()">+ Add employer</button></div>`:''}</div>`;
+    return;
+  }
+  if(viewMode==='table'){
+    el.innerHTML=renderTable(list);
+  }else{
+    el.innerHTML=list.map(j=>renderCard(j)).join('');
+  }
+}
+
+function tableSortFn(list){
+  const {col,dir}=tableSort;
+  const QO={'Yes':0,'Unsure':1,'No':2,'':3};
+  return[...list].sort((a,b)=>{
+    let av=a[col]||'',bv=b[col]||'';
+    if(col==='qeo'){av=QO[av]??3;bv=QO[bv]??3;return dir==='asc'?av-bv:bv-av;}
+    const r=(av+'').localeCompare(bv+'');
+    return dir==='asc'?r:-r;
+  });
+}
+function setTableSort(col){
+  tableSort=tableSort.col===col?{col,dir:tableSort.dir==='asc'?'desc':'asc'}:{col,dir:'asc'};
+  render();
+}
+function renderTable(list){
+  const sorted=tableSortFn(list);
+  const th=(label,col)=>{
+    const active=tableSort.col===col;
+    const cls=active?(tableSort.dir==='asc'?'sort-asc':'sort-desc'):'';
+    return`<th class="${cls}" onclick="setTableSort('${col}')">${label}</th>`;
+  };
+  const rows=sorted.map(j=>{
+    const fuCls=fuClass(j.followUpDate);
+    const qeoCell=j.qeo==='Yes'?'<span class="qeo-yes">● Yes</span>':j.qeo==='Unsure'?`<span style="color:var(--amber);font-size:11px">? Unsure</span>`:j.qeo==='No'?'<span class="qeo-no">○ No</span>':'<span class="qeo-no">—</span>';
+    return`<tr>
+      <td class="co">${esc(j.company||'Unnamed')}${j.priority?' <span style="color:var(--accent)">★</span>':''}</td>
+      <td>${esc(j.contact||'—')}</td>
+      <td><span class="${badgeClass(j.status)} mini-badge">${esc(j.status||'New')}</span></td>
+      <td>${qeoCell}</td>
+      <td>${esc(j.location||'—')}</td>
+      <td>${esc(j.positions||'—')}</td>
+      <td>${esc(j.startDate||'—')}</td>
+      <td>${esc(j.contactEmail||'—')}</td>
+      <td>${esc(j.contactPhone||'—')}</td>
+      <td class="${fuCls}">${j.followUpDate||'—'}${fuCls==='overdue'?' ⚠':''}</td>
+      <td><div class="row-acts">
+        <button class="mini-btn" onclick="toggleInlineEdit('${j.id}')">Edit</button>
+        ${j.contactEmail?`<button class="mini-btn" onclick="emailContact('${j.id}')">✉</button>`:''}
+        ${j.contactEmail?`<button class="mini-btn" onclick="sendTemplateEmail('${j.id}')" title="Send intro + form">⊕✉</button>`:''}
+        <button class="mini-btn red" onclick="deleteJob('${j.id}')">✕</button>
+      </div></td>
+    </tr>
+    ${openEditId===j.id?`<tr><td colspan="11" style="padding:0;background:var(--surface2)">${renderInlineEdit(j)}</td></tr>`:''}`;
+  }).join('');
+  return`<div class="table-wrap"><table class="emp-table">
+    <thead><tr>
+      ${th('Company','company')}${th('Contact','contact')}${th('Status','status')}${th('QEO','qeo')}
+      ${th('Location','location')}${th('Positions','positions')}${th('Start Date','startDate')}
+      ${th('Email','contactEmail')}${th('Phone','contactPhone')}${th('Follow-up','followUpDate')}
+      <th class="no-sort"></th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div>`;
+}
+
+function renderCard(j){
+  const fuCls=fuClass(j.followUpDate);
+  const isOpen=openEditId===j.id;
+  const isExpanded=expandedIds.has(j.id);
+  const qeoTag=j.qeo==='Yes'?`<span class="badge badge-offer" title="QEO: Yes">QEO ✓</span>`:j.qeo==='No'?`<span class="badge badge-closed" title="QEO: No">QEO ✗</span>`:'';
+  // In list view, top row is a clickable toggle; in cards view, normal.
+  const isSelected=selectedIds.has(j.id);
+  const topClick=viewMode==='list'?`onclick="toggleExpand('${j.id}',event)"`:'';
+  return`<div class="job-card${j.priority?' starred':''}${isExpanded?' expanded':''}${isSelected?' active':''}" id="card-${j.id}">
+    <div class="card-top" ${topClick}>
+      <div style="display:flex;gap:10px;align-items:flex-start">
+        <input type="checkbox" class="card-checkbox" ${isSelected?'checked':''} onclick="event.stopPropagation();toggleSelect('${j.id}')" title="Select for bulk action">
+        <div>
+          <div class="card-company">${esc(j.company||'Unnamed')}</div>
+          <div class="card-role">${esc([j.role,j.location,j.industry].filter(Boolean).join(' · ')||'Role / details TBD')}</div>
+        </div>
+      </div>
+      <div class="card-right">
+        ${qeoTag}
+        <span class="${badgeClass(j.status)}">${j.status||'New'}</span>
+        <button class="star-btn${j.priority?' on':''}" onclick="event.stopPropagation();toggleStar('${j.id}')" title="${j.priority?'Unstar':'Star'}">★</button>
+      </div>
+    </div>
+    <div class="card-meta">
+      ${j.contact?`<div class="meta-item">Contact: <b>${esc(j.contact)}${j.contactTitle?' ('+esc(j.contactTitle)+')':''}</b></div>`:''}
+      ${j.contactEmail?`<div class="meta-item">Email: <b>${esc(j.contactEmail)}</b></div>`:''}
+      ${j.contactPhone?`<div class="meta-item">Phone: <b>${esc(j.contactPhone)}</b></div>`:''}
+      ${j.industry?`<div class="meta-item">Industry: <b>${esc(j.industry)}</b></div>`:''}
+      ${j.address?`<div class="meta-item">Address: <b>${esc(j.address)}</b></div>`:''}
+      ${j.salary?`<div class="meta-item">Salary: <b>${esc(j.salary)}</b></div>`:''}
+      ${j.positions?`<div class="meta-item">Positions available: <b>${esc(j.positions)}</b></div>`:''}
+      ${j.startDate?`<div class="meta-item">Start date: <b>${esc(j.startDate)}</b></div>`:''}
+      ${j.qeo?`<div class="meta-item">QEO: <b>${esc(j.qeo)}</b></div>`:''}
+      ${j.followUpDate?`<div class="meta-item">Follow-up: <b class="${fuCls}">${j.followUpDate}${fuCls==='overdue'?' ⚠':''}</b></div>`:''}
+      ${j.dateEntered?`<div class="meta-item">Entered: <b>${esc(j.dateEntered)}</b></div>`:''}
+      ${j.source?`<div class="meta-item">Source: <b>${esc(j.source)}</b></div>`:''}
+      ${j.url?`<div class="meta-item">Website: <b><a href="${esc(j.url)}" target="_blank" style="color:var(--accent);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">${esc(j.url.replace(/^https?:\/\/(www\.)?/,'').split('/')[0])}</a></b></div>`:''}
+      ${j.participant?`<div class="meta-item">Participant: <b><span class='ppt-tag'>${esc(j.participant)}</span></b></div>`:''}
+      ${j.linkedin?`<div class="meta-item">LinkedIn: <b><a href="${esc(j.linkedin)}" target="_blank" style="color:#0077b5;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">View profile ↗</a></b></div>`:''}
+    </div>
+    ${j.notes?`<div class="card-notes">${esc(j.notes.slice(0,220))}${j.notes.length>220?'…':''}</div>`:''}
+    ${renderNotesLog(j)}
+    <div class="card-actions">
+      <button class="action-btn${j.status==='Contacted'?' active':''}" onclick="quickStatus('${j.id}','Contacted')" title="Click again to clear">Contacted</button>
+      <button class="action-btn${j.status==='Interview'?' active':''}" onclick="quickStatus('${j.id}','Interview')" title="Click again to clear">Interview</button>
+      <button class="action-btn${j.status==='Offer'?' active':''}" onclick="quickStatus('${j.id}','Offer')" title="Click again to clear">Offer</button>
+      <button class="action-btn${j.status==='Closed'?' active':''}" onclick="quickStatus('${j.id}','Closed')" title="Click again to clear">Closed</button>
+      <button class="action-btn accent-btn" onclick="toggleInlineEdit('${j.id}')">✎ ${isOpen?'Close':'Edit'}</button>
+      ${j.contactEmail?`<button class="action-btn" onclick="emailContact('${j.id}')">✉ Email</button>`:''}
+      ${j.contactEmail?`<button class="action-btn accent-btn" onclick="sendTemplateEmail('${j.id}')" title="Send QEO intro email with MS Form link">✉ Send QEO</button>`:''}
+      ${j.url?`<button class="action-btn" style="color:var(--accent);border-color:rgba(200,240,110,0.3)" onclick="window.open('${esc(j.url)}','_blank')">⬡ Website ↗</button>`:''}
+      ${j.linkedin?`<button class="action-btn" style="color:#0077b5;border-color:rgba(0,119,181,0.35)" onclick="window.open('${esc(j.linkedin)}','_blank')">in LinkedIn ↗</button>`:''}      <button class="action-btn red" onclick="deleteJob('${j.id}')">Remove</button>
+    </div>
+    ${isOpen?renderInlineEdit(j):''}  </div>`;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+function toggleExpand(id,e){
+  if(e){e.stopPropagation();}
+  if(expandedIds.has(id))expandedIds.delete(id);else expandedIds.add(id);
+  render();
+}
+
+function sel(j,key,opts){
+  return opts.map(o=>`<option value="${o}"${o===j[key]?' selected':''}>${o||'—'}</option>`).join('');
+}
+
+function renderInlineEdit(j){
+  const INDUSTRIES=['','Administration & Office Support','Retail & Customer Service','Trades & Skilled Labour','Early Childhood Education & Childcare','Food Services & Hospitality','Education & Training','Healthcare & Social Services','Information Technology (IT) & Digital Services','Sales & Marketing','Manufacturing & Production','Transportation & Logistics','Cleaning & Maintenance','Security & Protective Services','Arts, Media & Creative Industries','Public Service & Non-Profit','Green Jobs & Environmental Services','Entrepreneurship & Self-Employment'];
+  return`<div class="edit-section" id="edit-${j.id}">
+    <div class="er c2"><div><label>Company</label><input id="ei-company" value="${esc(j.company||'')}"></div>
+      <div><label>Industry</label><select id="ei-industry">${INDUSTRIES.map(o=>`<option value="${o}"${o===j.industry?' selected':''}>${o||'— select —'}</option>`).join('')}</select></div></div>
+    <div class="er c3"><div><label>Role / Title</label><input id="ei-role" value="${esc(j.role||'')}"></div>
+      <div><label>Location</label><input id="ei-location" value="${esc(j.location||'')}"></div>
+      <div><label>Company size</label><select id="ei-size"><option value=""></option>${sel(j,'size',['1–10','11–50','51–200','201–500','500–1000','1000+','Unknown'])}</select></div></div>
+    <div class="er c2"><div><label>Contact name</label><input id="ei-contact" value="${esc(j.contact||'')}"></div>
+      <div><label>Contact title</label><input id="ei-contactTitle" value="${esc(j.contactTitle||'')}"></div></div>
+    <div class="er c2"><div><label>Email</label><input id="ei-contactEmail" value="${esc(j.contactEmail||'')}"></div>
+      <div><label>Phone</label><input id="ei-contactPhone" value="${esc(j.contactPhone||'')}"></div></div>
+    <div class="er c1"><div><label>Address</label><input id="ei-address" value="${esc(j.address||'')}" placeholder="Street, City, Province / State"></div></div>
+    <div class="er c2"><div><label>Website / posting URL</label><input id="ei-url" value="${esc(j.url||'')}"></div>
+      <div><label>LinkedIn URL</label><input id="ei-linkedin" value="${esc(j.linkedin||'')}" placeholder="https://linkedin.com/company/..."></div></div>
+    <div class="er c2"><div><label>Salary range</label><input id="ei-salary" value="${esc(j.salary||'')}"></div>
+      <div></div></div>
+    <div class="er c2"><div><label>Positions available</label><input id="ei-positions" value="${esc(j.positions||'')}"></div>
+      <div><label>Start date for openings</label><input id="ei-startDate" value="${esc(j.startDate||'')}"></div></div>
+    <div class="er c3"><div><label>Status</label><select id="ei-status">${sel(j,'status',['New','Contacted','Interview','Offer','Declined','Closed'])}</select></div>
+      <div><label>QEO</label><select id="ei-qeo"><option value=""${!j.qeo?' selected':''}>—</option><option value="Yes"${j.qeo==='Yes'?' selected':''}>Yes</option><option value="No"${j.qeo==='No'?' selected':''}>No</option><option value="Unsure"${j.qeo==='Unsure'?' selected':''}>Unsure</option></select></div>
+      <div><label>Follow-up date</label><input type="date" id="ei-followUpDate" value="${j.followUpDate||''}"></div></div>
+    <div class="er c2"><div><label>Date entered</label><input type="date" id="ei-dateEntered" value="${j.dateEntered||''}"></div>
+      <div><label>Lead source</label><select id="ei-source"><option value=""></option>${sel(j,'source',['Job board','LinkedIn','Referral','Cold outreach','Career fair','Recruiter','Email','Other'])}</select></div></div>
+    <div class="er c1"><div><label>Priority</label><select id="ei-priorityLabel"><option${!j.priority?' selected':''}>Normal</option><option${j.priority?' selected':''}>High (starred)</option></select></div></div>
+    <div class="er c1"><div><label>Participant name (matched youth)</label><input id="ei-participant" value="${esc(j.participant||'')}"></div></div>
+    <div class="er c1"><div><label>Notes (latest entry shown — use log below)</label><textarea id="ei-notes">${esc(j.notes||'')}</textarea></div></div>
+    <div class="edit-footer">
+      <button class="btn" onclick="toggleInlineEdit('${j.id}')">Cancel</button>
+      <button class="btn primary" onclick="saveInlineEdit('${j.id}')">Save changes</button>
+    </div>
+  </div>`;
+}
+
+function toggleInlineEdit(id){
+  openEditId=(openEditId===id)?null:id;
+  render();
+  if(openEditId){setTimeout(()=>{const el=document.getElementById('edit-'+id);if(el)el.scrollIntoView({behavior:'smooth',block:'nearest'});},60);}
+}
+
+function saveInlineEdit(id){
+  const j=jobs.find(x=>x.id===id);if(!j)return;
+  const g=k=>document.getElementById('ei-'+k)?.value||'';
+  j.company=g('company');j.industry=g('industry');j.role=g('role');j.location=g('location');j.size=g('size');
+  j.contact=g('contact');j.contactTitle=g('contactTitle');j.contactEmail=g('contactEmail');j.contactPhone=g('contactPhone');
+  j.address=g('address');j.url=g('url');j.linkedin=g('linkedin');j.salary=g('salary');j.source=g('source');j.positions=g('positions');j.startDate=g('startDate');
+  j.participant=g('participant');j.status=g('status');j.qeo=g('qeo');j.followUpDate=g('followUpDate');j.dateEntered=g('dateEntered');j.notes=g('notes');
+  j.priority=g('priorityLabel')==='High (starred)'?1:0;
+  openEditId=null;save();render();
+}
+
+function quickStatus(id,s){
+  const j=jobs.find(x=>x.id===id);
+  if(!j)return;
+  // deselectable: if already this status, revert to New
+  j.status=(j.status===s)?'New':s;
+  save();render();
+}
+function toggleStar(id){const j=jobs.find(x=>x.id===id);if(j){j.priority=j.priority?0:1;save();render();}}
+function deleteJob(id){
+  if(!confirm('Remove this employer from your list?'))return;
+  jobs=jobs.filter(j=>j.id!==id);
+  if(openEditId===id)openEditId=null;
+  save();render();
+}
+
+/* ── WIZARD ── */
+const INDUSTRIES=['','Administration & Office Support','Retail & Customer Service','Trades & Skilled Labour','Early Childhood Education & Childcare','Food Services & Hospitality','Education & Training','Healthcare & Social Services','Information Technology (IT) & Digital Services','Sales & Marketing','Manufacturing & Production','Transportation & Logistics','Cleaning & Maintenance','Security & Protective Services','Arts, Media & Creative Industries','Public Service & Non-Profit','Green Jobs & Environmental Services','Entrepreneurship & Self-Employment'];
+
+const STEPS=[
+  {label:'Employer basics',fields:[
+    {key:'company',label:'Company / Employer name',type:'text',required:true,placeholder:'e.g. Acme Corp'},
+    {key:'industry',label:'Industry / Sector',type:'select',options:INDUSTRIES},
+    [{key:'location',label:'Location',type:'text',placeholder:'Vancouver BC / Remote'},{key:'size',label:'Company size',type:'select',options:['','1–10','11–50','51–200','201–500','500–1000','1000+','Unknown']}],
+  ]},
+  {label:'Role & Opportunity',fields:[
+    {key:'role',label:'Position / Job title',type:'text',placeholder:'e.g. Marketing Coordinator'},
+    [{key:'salary',label:'Salary range',type:'text',placeholder:'$55k–$65k'},{key:'source',label:'Lead source',type:'select',options:['','Job board','LinkedIn','Referral','Cold outreach','Career fair','Recruiter','Email','Other']}],
+    {key:'url',label:'Job posting / Website URL (optional)',type:'text',placeholder:'https://'},
+    {key:'linkedin',label:'LinkedIn URL (optional)',type:'text',placeholder:'https://linkedin.com/company/...'},
+  ]},
+  {label:'Contact & Outreach',fields:[
+    [{key:'contact',label:'Contact name',type:'text',placeholder:'Sarah Lee'},{key:'contactTitle',label:'Contact title',type:'text',placeholder:'HR Manager'}],
+    [{key:'contactEmail',label:'Email',type:'text',placeholder:'sarah@company.com'},{key:'contactPhone',label:'Phone',type:'text',placeholder:'+1 604 555 0100'}],
+    {key:'address',label:'Address',type:'text',placeholder:'123 Main St, Vancouver BC V6B 1A1'},
+    [{key:'followUpDate',label:'Follow-up date',type:'date'},{key:'dateEntered',label:'Date entered',type:'date'}],
+  ]},
+  {label:'Status & Notes',fields:[
+    [{key:'status',label:'Status',type:'select',required:true,options:['New','Contacted','Interview','Offer','Declined','Closed']},{key:'qeo',label:'Interested in QEO?',type:'select',options:['','Yes','No','Unsure']}],
+    {key:'participant',label:'Participant name (matched youth)',type:'text',placeholder:'e.g. Alex Smith'},
+    {key:'priority',label:'Priority',type:'select',options:['Normal','High (starred)']},
+    {key:'notes',label:'Notes / Research / Talking points',type:'textarea',placeholder:'What do you know about this employer?'},
+  ]}
+];
+
+function openWizard(prefill){
+  let data=prefill||{status:'New',dateEntered:new Date().toISOString().slice(0,10)};
+  let step=0;
+
+  function buildField(f){
+    if(Array.isArray(f))return`<div class="field-row">${f.map(buildField).join('')}</div>`;
+    const val=data[f.key]||'';
+    if(f.type==='select'){
+      const opts=(f.options||[]).map(o=>`<option value="${o}"${o===val?' selected':''}>${o||'— select —'}</option>`).join('');
+      return`<div class="field"><label>${f.label}${f.required?' *':''}</label><select id="wf-${f.key}">${opts}</select></div>`;
+    }
+    if(f.type==='textarea')return`<div class="field"><label>${f.label}</label><textarea id="wf-${f.key}" placeholder="${f.placeholder||''}">${esc(val)}</textarea></div>`;
+    return`<div class="field"><label>${f.label}${f.required?' *':''}</label><input type="${f.type}" id="wf-${f.key}" value="${esc(val)}" placeholder="${f.placeholder||''}"></div>`;
+  }
+  function collectStep(){
+    function collect(f){if(Array.isArray(f)){f.forEach(collect);return;}const el=document.getElementById('wf-'+f.key);if(el)data[f.key]=el.value;}
+    STEPS[step].fields.forEach(collect);
+  }
+  function show(){
+    const s=STEPS[step];
+    const stepsHTML=STEPS.map((_,i)=>`<div class="wstep${i<step?' done':i===step?' active':''}"></div>`).join('');
+    document.getElementById('modal-box').innerHTML=`
+      <div class="modal-header">
+        <div class="modal-title">${prefill?'Review & save':'Add employer'}</div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="wizard-progress"><div class="wizard-steps">${stepsHTML}</div>
+        <div class="wizard-label">Step ${step+1} of ${STEPS.length} — ${s.label}</div></div>
+      ${s.fields.map(buildField).join('')}
+      <div class="modal-footer">
+        <div>${step>0?`<button class="btn" onclick="_wizBack()">← Back</button>`:'<span></span>'}</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn" onclick="closeModal()">Cancel</button>
+          ${step<STEPS.length-1?`<button class="btn primary" onclick="_wizNext()">Next →</button>`:`<button class="btn primary" onclick="_wizSave()">Save employer</button>`}
+        </div>
+      </div>`;
+    document.getElementById('modal-overlay').classList.add('open');
+  }
+  window._wizNext=()=>{collectStep();step++;show();};
+  window._wizBack=()=>{collectStep();step--;show();};
+  window._wizSave=()=>{
+    collectStep();
+    data.priority=data.priority==='High (starred)'?1:0;
+    data.id=uid();data.addedAt=Date.now();
+    if(!data.status)data.status='New';    jobs.unshift(data);save();closeModal();render();
+  };
+  show();
+}
+function closeModal(){
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.getElementById('modal-box').innerHTML='';
+}
+document.getElementById('modal-overlay').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+/* ── EMAIL INGEST ── */
+function openEmailIngest(){
+  document.getElementById('ingest-box').innerHTML=`
+    <div class="modal-header">
+      <div class="modal-title">Import from email</div>
+      <button class="modal-close" onclick="closeIngest()">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:1rem;line-height:1.6">Paste the full text of an email below. Fields are extracted locally on your device — nothing is sent anywhere.</p>
+    <textarea class="ingest-area" id="email-text" placeholder="Paste email text here…
+
+Example:
+From: Sarah Lee &lt;sarah@acmecorp.com&gt;
+Date: Mon, 14 Apr 2025 09:30:00
+Subject: Job Opening – Marketing Coordinator
+
+Hi, I'm the HR Manager at Acme Corp, located at 
+250 Howe Street, Vancouver BC V6C 3R8.
+Please call me at 604-555-0182 or reply to this email."></textarea>
+    <div id="parse-result"></div>
+    <div class="modal-footer">
+      <span style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace">100% local · no data leaves your device</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn" onclick="closeIngest()">Cancel</button>
+        <button class="btn" onclick="runParse()">Parse email</button>
+        <button class="btn primary" id="use-parsed-btn" style="display:none" onclick="useParsed()">Use this data →</button>
+      </div>
+    </div>`;
+  document.getElementById('ingest-overlay').classList.add('open');
+  window._parsedData=null;
+}
+function closeIngest(){
+  document.getElementById('ingest-overlay').classList.remove('open');
+  document.getElementById('ingest-box').innerHTML='';
+}
+document.getElementById('ingest-overlay').addEventListener('click',function(e){if(e.target===this)closeIngest();});
+
+function runParse(){
+  const raw=document.getElementById('email-text').value;
+  if(!raw.trim()){alert('Please paste some email text first.');return;}
+  const d=parseEmail(raw);
+  window._parsedData=d;
+
+  const fields=[
+    {key:'contactName',label:'Contact name'},
+    {key:'contactEmail',label:'Email address'},
+    {key:'contactPhone',label:'Phone number'},
+    {key:'company',label:'Company'},
+    {key:'url',label:'Website / URL'},
+    {key:'address',label:'Address'},
+    {key:'dateEntered',label:'Date (from email)'},
+    {key:'subject',label:'Subject line'},
+  ];
+  const found=fields.filter(f=>d[f.key]).length;
+  document.getElementById('parse-result').innerHTML=`
+    <div class="parsed-preview">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:.75rem">
+        <span style="font-size:13px;color:var(--text2);font-weight:500">Extracted data</span>
+        <span class="tag-found">${found} of ${fields.length} fields found</span>
+      </div>
+      ${fields.map(f=>`<div class="parsed-row">
+        <span class="parsed-key">${f.label}</span>
+        <span class="parsed-val${d[f.key]?'':' missing'}">${esc(d[f.key]||'not detected')}</span>
+      </div>`).join('')}
+      ${found===0?`<p style="font-size:12px;color:var(--text3);margin-top:.75rem">No fields were detected. Make sure the email includes headers like "From:", "Date:", or readable contact info in the body.</p>`:''}
+    </div>`;
+  document.getElementById('use-parsed-btn').style.display=found>0?'':'none';
+}
+
+function useParsed(){
+  const d=window._parsedData||{};
+  closeIngest();
+  openWizard({
+    contact:d.contactName||'',
+    contactEmail:d.contactEmail||'',
+    contactPhone:d.contactPhone||'',
+    company:d.company||'',
+    address:d.address||'',
+    url:d.url||'',
+    dateEntered:d.dateEntered||new Date().toISOString().slice(0,10),
+    notes:d.subject?`Subject: ${d.subject}`:'',
+    source:'Email',
+    status:'New',
+  });
+}
+
+/* ── EMAIL PARSER (pure local regex) ── */
+function parseEmail(text){
+  const r={};
+
+  // Email — From: header first, then anywhere in body
+  const fH=text.match(/^From:\s*.+?<([^>]+@[^>]+)>/im)||text.match(/^From:\s*([^\s<]+@[^\s>]+)/im);
+  if(fH)r.contactEmail=fH[1].trim();
+  else{const m=text.match(/\b([a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,})\b/);if(m)r.contactEmail=m[1];}
+
+  // Name — From: header display name
+  const nM=text.match(/^From:\s*"?([^"<\n]+?)"?\s*</im)||text.match(/^From:\s*"([^"]+)"/im);
+  if(nM){
+    let n=nM[1].trim().replace(/^(mr\.?|ms\.?|mrs\.?|dr\.?)\s+/i,'');
+    if(n.length>=2&&n.length<60&&!/[@\d]/.test(n))r.contactName=n;
+  }
+  // Signature fallback: capitalized 2-word line
+  if(!r.contactName){
+    const sM=text.match(/^([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2})\s*$/m);
+    if(sM&&!/(monday|tuesday|wednesday|thursday|friday|regards|sincerely|thanks|hello|hi|dear)/i.test(sM[1]))
+      r.contactName=sM[1];
+  }
+
+  // Phone — labelled first, then bare number patterns
+  const phL=text.match(/(?:phone|tel|cell|mobile|ph|t)[:\s\.]+([+\d()\-\s\.]{7,20})/i);
+  if(phL)r.contactPhone=phL[1].trim().replace(/\s+/g,' ');
+  else{
+    const phB=text.match(/\b(\+?1?[\s\-.]?\(?\d{3}\)?[\s\-.]?\d{3}[\s\-.]?\d{4})\b/);
+    if(phB)r.contactPhone=phB[1].trim();
+  }
+
+  // Company — labelled keyword, then From: domain heuristic
+  const coL=text.match(/(?:company|organization|org|employer|at\s+|from\s+)[:\s]*([A-Z][A-Za-z0-9&.,'\s]{2,50}?)(?:\n|,|\.|\s{2}|$)/im);
+  if(coL&&coL[1].trim().split(' ').length<=6)r.company=coL[1].trim();
+  if(!r.company&&r.contactEmail){
+    const dom=r.contactEmail.split('@')[1]||'';
+    const base=dom.split('.')[0];
+    if(base&&base.length>2&&!['gmail','yahoo','hotmail','outlook','icloud','live','me','proton'].includes(base.toLowerCase()))
+      r.company=base.charAt(0).toUpperCase()+base.slice(1);
+  }
+
+  // Address — street number + street name + type pattern
+  const adM=text.match(/\b(\d+\s+[A-Za-z0-9\s]{3,40}(?:Street|St\.?|Avenue|Ave\.?|Boulevard|Blvd\.?|Road|Rd\.?|Drive|Dr\.?|Lane|Ln\.?|Way|Place|Pl\.?|Court|Ct\.?)[,\s]*[A-Za-z\s,]{0,40}(?:[A-Z]{2}\s+[\dA-Z]{3,7})?)/i);
+  if(adM)r.address=adM[1].replace(/\s+/g,' ').trim();
+
+  // Date — header then body patterns
+  const dH=text.match(/^Date:\s*(.+)/im);
+  if(dH){const d=new Date(dH[1].trim());if(!isNaN(d))r.dateEntered=d.toISOString().slice(0,10);}
+  if(!r.dateEntered){
+    const dB=text.match(/\b((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},?\s+\d{4})\b/i)||
+      text.match(/\b(\d{4}[-\/]\d{2}[-\/]\d{2})\b/)||
+      text.match(/\b(\d{1,2}[-\/]\d{1,2}[-\/]\d{2,4})\b/);
+    if(dB){const d=new Date(dB[1]);if(!isNaN(d))r.dateEntered=d.toISOString().slice(0,10);}
+  }
+  if(!r.dateEntered)r.dateEntered=new Date().toISOString().slice(0,10);
+
+  // URL — website patterns
+  const urlM=text.match(/(?:website|web|url|www)[:\s]+([https?://www][^\s<>,"]{4,80})/i)||
+    text.match(/\b(https?:\/\/(?!.*@)[^\s<>,"]{4,80})/i)||
+    text.match(/\b(www\.[^\s<>,"]{4,60})/i);
+  if(urlM){r.url=(urlM[1].startsWith('www.')?'https://':'')+urlM[1].trim();}
+
+  // Subject
+  const subM=text.match(/^Subject:\s*(.+)/im);
+  if(subM)r.subject=subM[1].trim().replace(/^(re|fwd?):\s*/i,'');
+
+  return r;
+}
+
+/* ── EXPORT ── */
+function exportCSV(){
+  if(!jobs.length){alert('Nothing to export yet.');return;}
+  const cols=['company','participant','contact','contactEmail','contactPhone','url','linkedin','location','startDate','positions','qeo','source','status','priority','role','industry','size','contactTitle','address','salary','followUpDate','dateEntered','notes','noteLogCount','addedAt'];
+  const rows=jobs.map(j=>cols.map(c=>{
+    let v=j[c]??'';
+    if(c==='priority')v=v?'High':'Normal';
+    if(c==='addedAt')v=v?new Date(v).toLocaleDateString():'';
+    if(c==='noteLogCount')v=(j.noteLog||[]).length;
+    return'"'+String(v).replace(/"/g,'""')+'"';
+  }).join(','));
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent([cols.join(','),...rows].join('\n'));
+  a.download='job_development_list.csv';a.click();
+}
+
+/* ── BULK SELECT ── */
+function toggleSelect(id){
+  if(selectedIds.has(id))selectedIds.delete(id);else selectedIds.add(id);
+  render();
+}
+function clearSelection(){selectedIds.clear();render();}
+function applyBulkStatus(){
+  const s=document.getElementById('bulk-status')?.value;
+  if(!s){alert('Please select a status first.');return;}
+  jobs.forEach(j=>{if(selectedIds.has(j.id))j.status=s;});
+  selectedIds.clear();
+  save();render();
+}
+
+/* ── NOTES LOG ── */
+function renderNotesLog(j){
+  const notes=j.noteLog||[];
+  const entries=notes.map((n,i)=>`
+    <div class="note-entry">
+      <span class="note-date">${n.date||''}</span>
+      <span class="note-text">${esc(n.text)}</span>
+      <button class="note-del" onclick="deleteNote('${j.id}',${i})" title="Delete note">✕</button>
+    </div>`).join('');
+  return`<div class="notes-log" id="nlog-${j.id}">
+    ${entries}
+    <div class="note-add-row">
+      <textarea id="ntxt-${j.id}" placeholder="Add a dated note… (press Enter to save)" rows="2"
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();addNote('${j.id}')}"></textarea>
+      <button class="action-btn accent-btn" style="align-self:flex-end" onclick="addNote('${j.id}')">+ Note</button>
+    </div>
+  </div>`;
+}
+function addNote(id){
+  const j=jobs.find(x=>x.id===id);if(!j)return;
+  const el=document.getElementById('ntxt-'+id);
+  const text=(el?.value||'').trim();if(!text)return;
+  if(!j.noteLog)j.noteLog=[];
+  const date=new Date().toISOString().slice(0,10);
+  j.noteLog.unshift({id:uid(),date,text,addedAt:Date.now()});
+  el.value='';
+  save();render();
+}
+function deleteNote(id,idx){
+  const j=jobs.find(x=>x.id===id);if(!j||!j.noteLog)return;
+  j.noteLog.splice(idx,1);
+  save();render();
+}
+
+/* ── EMAIL CONTACT ── */
+function emailContact(id){
+  const j=jobs.find(x=>x.id===id);if(!j||!j.contactEmail)return;
+  const to=encodeURIComponent(j.contactEmail);
+  const subject=encodeURIComponent((j.company?j.company+' — ':'')+'Following up');
+  const body=encodeURIComponent('Hi '+(j.contact||'')+',\n\n');
+  window.location.href='mailto:'+to+'?subject='+subject+'&body='+body;
+}
+
+function sendTemplateEmail(id){
+  const j=jobs.find(x=>x.id===id);if(!j||!j.contactEmail)return;
+  const company=j.company||'your organization';
+  const subject=encodeURIComponent('YMCA Quality Employment Opportunity (QEO) Wage Subsidy Program');
+  const body=encodeURIComponent(
+`Dear Hiring Manager,
+
+We are pleased to introduce the YMCA's Quality Employment Opportunity (QEO) Wage Subsidy Program, a federally funded initiative aimed at supporting employers while fostering employment growth. Through this program, we offer a wage subsidy of $17.85 per hour for 30 hours per week, up to 8 weeks.
+
+Program Details:
+  • Employers will complete an Employer Application Package to confirm eligibility.
+  • The YMCA reimburses $17.40 per hour for up to 240 hours over 8 weeks.
+  • YMCA does not reimburse mandatory employment costs (EI/CPP/WCB/EHT).
+
+Eligibility Requirements:
+  • Must be registered with the Canada Revenue Agency (CRA).
+  • Must be in good standing with Workers Compensation Board (WCB) coverage and comply with BC Labour Standards.
+  • Must offer a minimum of 30 hours per week and provide employee orientation and training.
+
+To get started, express your interest during the interview with our participant, scan our QR code, or contact us directly for more information.
+
+You can also register your interest online here:
+${MS_FORM_URL}
+
+Thank you for considering this partnership opportunity to support meaningful employment in our community.
+
+Warm regards,
+[YOUR NAME]
+Job Developer, YMCA Youth Employment
+[YOUR EMAIL] | [YOUR PHONE]`
+  );
+  window.location.href='mailto:'+encodeURIComponent(j.contactEmail)+'?subject='+subject+'&body='+body;
+}
+
+/* ── CSV IMPORT (pure JS, no external libraries) ── */
+function parseCSV(text){
+  const rows=[];
+  let row=[],field='',inQ=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i],n=text[i+1];
+    if(inQ){
+      if(c==='"'&&n==='"'){field+='"';i++;}
+      else if(c==='"'){inQ=false;}
+      else{field+=c;}
+    }else{
+      if(c==='"'){inQ=true;}
+      else if(c===','){row.push(field);field='';}
+      else if(c==='\n'||(c==='\r'&&n==='\n')){
+        if(c==='\r')i++;
+        row.push(field);field='';
+        if(row.some(f=>f.trim()))rows.push(row);
+        row=[];
+      }else{field+=c;}
+    }
+  }
+  if(field||row.length){row.push(field);if(row.some(f=>f.trim()))rows.push(row);}
+  return rows;
+}
+
+function importCSV(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const rows=parseCSV(e.target.result);
+      if(rows.length<2){alert('No data found in the CSV.');return;}
+      const headerKeys=rows[0].map(h=>h.trim());
+      const headerLower=headerKeys.map(h=>h.toLowerCase());
+      const colMap={
+        contact:['first & last name','first and last name','name','full name'],
+        company:['organization/company name','organization','company','employer','org'],
+        contactEmail:['work email','email','e-mail','work e-mail'],
+        contactPhone:['work phone number','phone','telephone','mobile','cell'],
+        url:['website','url','web site','website url','company website'],
+        location:['in which location(s) do you have active job openings?','location with active openings','location','city'],
+        startDate:['start date for active job openings','start date for job openings','start date'],
+        positions:['position(s) available','positions available','positions','openings'],
+        qeo:['are you interested in the ymca youth employment bootcamp wage subsidy?','qeo?','qeo','interested in qeo'],
+        source:['where did you hear about us?','where did you hear about us','source'],
+        notes:['question','questions','question?','questions?','notes','comments'],
+        dateEntered:['completion time','date','submitted'],
+      };
+      const colFor={};
+      for(const[field,aliases]of Object.entries(colMap)){
+        for(const alias of aliases){
+          const idx=headerLower.indexOf(alias);
+          if(idx>-1){colFor[field]=idx;break;}
+        }
+      }
+      if(colFor.company===undefined&&colFor.contact===undefined){
+        alert('Could not find a company or name column.\n\nHeaders found:\n'+headerKeys.join('\n'));
+        return;
+      }
+      const existingKeys=new Set(jobs.map(j=>(j.company||'').toLowerCase().trim()+'|'+(j.contactEmail||'').toLowerCase().trim()));
+      let added=0,skipped=0;
+      for(let i=1;i<rows.length;i++){
+        const row=rows[i];
+        const get=f=>colFor[f]!==undefined?(row[colFor[f]]||'').trim():'';
+        const company=get('company')||get('contact')||'Unknown';
+        if(!get('company')&&!get('contact'))continue;
+        const key=company.toLowerCase()+'|'+get('contactEmail').toLowerCase();
+        if(existingKeys.has(key)){skipped++;continue;}
+        existingKeys.add(key);
+        let qeo=get('qeo');
+        if(/^y/i.test(qeo))qeo='Yes';
+        else if(/^n/i.test(qeo))qeo='No';
+        else if(/^u/i.test(qeo))qeo='Unsure';
+        else qeo='';
+        let dateEntered=get('dateEntered');
+        if(dateEntered){const d=new Date(dateEntered);if(!isNaN(d))dateEntered=d.toISOString().slice(0,10);}
+        if(!dateEntered)dateEntered=new Date().toISOString().slice(0,10);
+        jobs.push({
+          id:uid(),addedAt:Date.now(),company,contact:get('contact'),
+          contactEmail:get('contactEmail'),contactPhone:get('contactPhone'),
+          url:get('url'),linkedin:'',location:get('location'),startDate:get('startDate'),
+          positions:get('positions'),qeo,source:get('source'),notes:get('notes'),
+          dateEntered,status:'New',priority:0,
+          role:'',industry:'',size:'',contactTitle:'',address:'',salary:'',followUpDate:'',
+        });
+        added++;
+      }
+      save();render();
+      alert('Imported '+added+' employer'+(added!==1?'s':'')+(skipped>0?' · '+skipped+' duplicate'+(skipped!==1?'s':'')+' skipped':'')+' from '+file.name+'.');
+    }catch(err){alert('Could not read the CSV.\n\nError: '+err.message);}
+    input.value='';
+  };
+  reader.readAsText(file);
+}
+
+/* ── BACKUP & RESTORE ── */
+function backupJSON(){
+  if(!jobs.length){alert('Nothing to back up yet.');return;}
+  const ts=new Date().toISOString().slice(0,16).replace('T','_').replace(/:/g,'-');
+  const a=document.createElement('a');
+  a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({version:1,exported:new Date().toISOString(),jobs},null,2));
+  a.download='job_tracker_backup_'+ts+'.json';
+  a.click();
+}
+function restoreBackup(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const data=JSON.parse(e.target.result);
+      const restored=data.jobs||data;
+      if(!Array.isArray(restored)||!restored.length){alert('No employer data found in this backup.');return;}
+      const replace=confirm(restored.length+' employers found in backup.\n\nOK = Replace all current data\nCancel = Merge (no duplicates)');
+      if(replace){
+        jobs=restored;
+        save();render();
+        alert('Restored '+restored.length+' employers.');
+      }else{
+        const ids=new Set(jobs.map(j=>j.id));
+        const added=restored.filter(j=>!ids.has(j.id));
+        jobs=[...jobs,...added];
+        save();render();
+        alert('Merged '+added.length+' new employers from backup.');
+      }
+    }catch(err){alert('Could not read backup file.\n\nError: '+err.message);}
+    input.value='';
+  };
+  reader.readAsText(file);
+}
+
+/* ── STORAGE HEALTH WARNING ── */
+function checkStorageHealth(){
+  try{localStorage.setItem('__h','1');localStorage.removeItem('__h');}
+  catch(e){
+    const b=document.createElement('div');
+    b.style.cssText='position:fixed;bottom:0;left:0;right:0;background:#ff6b5b;color:#fff;font-size:12px;padding:10px 16px;z-index:999;display:flex;justify-content:space-between;align-items:center';
+    b.innerHTML='⚠ Storage blocked — data will NOT persist. Use <b>&nbsp;Backup&nbsp;</b> to save manually. <button onclick="this.parentNode.remove()" style="background:rgba(255,255,255,0.3);border:none;color:#fff;padding:3px 8px;border-radius:4px;cursor:pointer">✕</button>';
+    document.body.appendChild(b);return;
+  }
+  if(location.protocol==='file:'&&!sessionStorage.getItem('pw')){
+    sessionStorage.setItem('pw','1');
+    const b=document.createElement('div');
+    b.style.cssText='position:fixed;bottom:0;left:0;right:0;background:var(--surface2);border-top:1px solid var(--border2);color:var(--text2);font-size:11px;padding:8px 16px;z-index:999;display:flex;justify-content:space-between;align-items:center';
+    b.innerHTML='📁 Keep this file in the same folder — moving it will reset the database. Use <b style="color:var(--accent)">&nbsp;Backup&nbsp;</b> regularly. <button onclick="this.parentNode.remove()" style="background:var(--surface3);border:1px solid var(--border2);color:var(--text2);padding:2px 8px;border-radius:4px;cursor:pointer;margin-left:8px">OK</button>';
+    document.body.appendChild(b);
+  }
+}
+
+load();
+checkStorageHealth();
+
+/* ── THEME TOGGLE ── */
+function toggleTheme(){
+  const isLight=document.body.classList.toggle('light-theme');
+  document.getElementById('theme-btn').textContent=isLight?'🌙 Dark':'☀ Light';
+  try{localStorage.setItem('jd_theme',isLight?'light':'dark');}catch(e){}
+}
+(function(){
+  try{if(localStorage.getItem('jd_theme')==='light'){document.body.classList.add('light-theme');const b=document.getElementById('theme-btn');if(b)b.textContent='🌙 Dark';}}catch(e){}
+})();
+</script>
+</body>
+</html>
